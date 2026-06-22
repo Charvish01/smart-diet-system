@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <h1>🥗 Smart Diet System</h1>
+
+    <!-- Navigation Card -->
+    <div class="card">
+        <h2>Welcome</h2>
+        <p style="text-align:center;">
+            Track your health and analyze your meals intelligently.
+        </p>
+
+        <div class="nav">
+            <a href="/bmi"><button>📊 BMI Calculator</button></a>
+            <a href="/food"><button>🍽 Food Analyzer</button></a>
+        </div>
+    </div>
+
+    <!-- BMI Chart Card -->
+    <div class="card">
+        <h2>📈 BMI Trend</h2>
+
+        {% if history and history|length > 0 %}
+            <canvas id="bmiChart"></canvas>
+        {% else %}
+            <p style="text-align:center;">
+                No data available yet. Add BMI entries first.
+            </p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{% if history and history|length > 0 %}
+<script>
+    // ✅ Safe JSON conversion (NO ERRORS)
+    const labels = JSON.parse('{{ history | map(attribute="date") | list | tojson | safe }}');
+    const values = JSON.parse('{{ history | map(attribute="bmi") | list | tojson | safe }}');
+
+    const data = {
+        labels: labels,
+        datasets: [{
+            label: 'BMI Trend',
+            data: values,
+            borderWidth: 2,
+            tension: 0.4,
+            fill: true
+        }]
+    };
+
+    new Chart(document.getElementById('bmiChart'), {
+        type: 'line',
+        data: data
+    });
+</script>
+{% endif %}
+
+</body>
+</html>

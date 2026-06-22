@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Diet System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <h1>🥗 Smart Diet Recommendation</h1>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <div class="input-group">
+            <label>Weight (kg)</label>
+            <input type="number" name="weight" required>
+        </div>
+
+        <div class="input-group">
+            <label>Height (cm)</label>
+            <input type="number" name="height" required>
+        </div>
+
+        <div class="input-group">
+            <label>Age</label>
+            <input type="number" name="age" required>
+        </div>
+
+        <div class="input-group">
+            <label>Gender</label>
+            <select name="gender">
+                <option>male</option>
+                <option>female</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>Activity Level</label>
+            <select name="activity">
+                <option value="low">Low</option>
+                <option value="moderate">Moderate</option>
+                <option value="high">High</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>Upload Meal Image</label>
+            <input type="file" name="image" required>
+        </div>
+
+        <button type="submit">Analyze Diet</button>
+    </form>
+
+    {% if result %}
+    <div class="result-card">
+        <h2>📊 Results</h2>
+
+        <!-- Uploaded Image -->
+        <img src="{{ url_for('static', filename='uploads/' + result.image) }}" 
+             width="100%" 
+             style="border-radius:10px; margin-bottom:15px;">
+
+        <p><strong>BMI:</strong> {{ result.bmi }}</p>
+        <p><strong>Category:</strong> {{ result.category }}</p>
+        <p><strong>Required Calories:</strong> {{ result.calories }}</p>
+        <p><strong>Detected Food:</strong> {{ result.food }}</p>
+        <p><strong>Confidence:</strong> {{ result.confidence }}%</p>
+        <p><strong>Meal Calories:</strong> {{ result.meal_calories }}</p>
+
+        <!-- Food Specific Suggestion -->
+        <p><strong>Food Suggestion:</strong> {{ result.food_tip }}</p>
+
+        <!-- Smart Advice -->
+        <div class="advice">
+            <p><strong>{{ result.advice.status }}</strong></p>
+            <p>{{ result.advice.suggestion }}</p>
+
+            <ul>
+                {% for tip in result.advice.tips %}
+                <li>{{ tip }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+    </div>
+    {% endif %}
+</div>
+
+</body>
+</html>
